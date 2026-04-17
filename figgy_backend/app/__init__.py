@@ -10,6 +10,7 @@ from app.routes.demo import demo_bp
 from app.routes.admin import admin_bp
 from app.routes.telemetry_routes import telemetry_bp
 from app.routes.demand import demand_bp
+from app.routes.ml_scoring import ml_bp
 from app.utils.scheduler import init_scheduler
 
 def create_app():
@@ -31,6 +32,7 @@ def create_app():
     app.register_blueprint(demo_bp)
     app.register_blueprint(telemetry_bp)
     app.register_blueprint(demand_bp)
+    app.register_blueprint(ml_bp)
     
     app.register_blueprint(admin_bp, url_prefix='/admin')
 
@@ -45,6 +47,11 @@ def create_app():
     # Register shutdown cleanup
     import atexit
     atexit.register(lambda: scheduler.shutdown())
+
+    # Load static test data into memory for demo purposes
+    with app.app_context():
+        from app.utils.static_test_data import seed_static_data_to_memory
+        seed_static_data_to_memory()
 
     # Health check endpoint
     @app.route('/health', methods=['GET'])

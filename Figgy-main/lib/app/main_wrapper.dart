@@ -9,6 +9,7 @@ import 'package:figgy_app/features/profile/profile_screen.dart';
 import 'package:figgy_app/features/shield/shield_timeline_tab_screen.dart';
 import 'package:figgy_app/features/shield/claims_tab_screen.dart';
 import 'package:figgy_app/widgets/verification_dialog.dart';
+import 'package:figgy_app/screens/insurance_screen_with_ml.dart';
 
 class MainWrapper extends StatefulWidget {
   final int initialIndex;
@@ -114,7 +115,7 @@ class MainWrapperState extends State<MainWrapper> {
                     index: _currentIndex,
                     children: [
                       const DemandScreen(),
-                      const ShieldTimelineTabScreen(),
+                      const InsuranceScreenWithML(),
                       const ClaimsTabScreen(),
                       const RadarScreen(),
                       const ProfileScreen(),

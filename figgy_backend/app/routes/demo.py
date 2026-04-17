@@ -110,3 +110,86 @@ def trigger_rain():
 # 5. Wait 10 seconds — status changes to "PAID — Rs.400"
 # 6. Tap VIEW CLAIM DETAILS — show full breakdown
 # Total demo time: ~60 seconds
+
+
+@demo_bp.route("/add_test_claims", methods=["POST"])
+def add_test_claims():
+    """
+    POST /api/demo/add_test_claims
+    Adds pre-configured test claims directly to the in-memory database for ML testing.
+    
+    Request Body:
+    {
+      "worker_id": "w_demo_worker"  (optional, defaults to w_demo_worker)
+    }
+    """
+    try:
+        if current_app.config.get("ENV") == "production":
+            return jsonify({"status": "error", "message": "Demo mode disabled in production"}), 403
+
+        data = request.get_json() or {}
+        worker_id = data.get("worker_id", "w_demo_worker")
+
+        test_claims = [
+            {
+                "claim_id": "CLM-2026-04-17-A001",
+                "worker_id": worker_id,
+                "claim_type": "Heavy Rain",
+                "status": "approved",
+                "payout_status": "Paid",
+                "estimated_loss": 600,
+                "eligible_payout": 480,
+                "created_at": (datetime.utcnow()).isoformat() + "Z",
+            },
+            {
+                "claim_id": "CLM-2026-04-17-A002",
+                "worker_id": worker_id,
+                "claim_type": "Flood",
+                "status": "verifying",
+                "payout_status": "Pending",
+                "estimated_loss": 500,
+                "eligible_payout": 0,
+                "created_at": (datetime.utcnow()).isoformat() + "Z",
+            },
+            {
+                "claim_id": "CLM-2026-04-17-A003",
+                "worker_id": worker_id,
+                "claim_type": "Extreme Heat",
+                "status": "rejected",
+                "payout_status": "Rejected",
+                "estimated_loss": 300,
+                "eligible_payout": 0,
+                "created_at": (datetime.utcnow()).isoformat() + "Z",
+            },
+            {
+                "claim_id": "CLM-2026-04-17-A004",
+                "worker_id": worker_id,
+                "claim_type": "Heavy Rain",
+                "status": "approved",
+                "payout_status": "Paid",
+                "estimated_loss": 450,
+                "eligible_payout": 360,
+                "created_at": (datetime.utcnow()).isoformat() + "Z",
+            }
+        ]
+
+        created_claims = []
+        for claim in test_claims:
+            try:
+                claim_id_result = db_handler.save_claim(claim)
+                created_claims.append(claim_id_result)
+                logger.info(f"[DEMO] Test claim {claim_id_result} added for {worker_id}")
+            except Exception as e:
+                logger.error(f"[DEMO] Failed to add claim {claim.get('claim_id')}: {e}")
+
+        return jsonify({
+            "status": "success",
+            "worker_id": worker_id,
+            "claims_created": created_claims,
+            "total": len(created_claims),
+            "message": f"✅ Added {len(created_claims)} test claims for {worker_id}"
+        }), 200
+
+    except Exception as e:
+        logger.error(f"[DEMO_ADD_CLAIMS] Error: {e}")
+        return jsonify({"status": "error", "message": f"Server Error: {str(e)}"}), 500

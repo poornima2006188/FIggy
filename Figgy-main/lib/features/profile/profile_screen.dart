@@ -6,7 +6,6 @@ import 'package:figgy_app/screens/registration_screen.dart';
 import 'package:figgy_app/screens/claim_processing_screen.dart';
 import 'package:figgy_app/screens/history_screen.dart';
 import 'package:figgy_app/screens/wallet_screen.dart';
-import 'package:figgy_app/screens/my_policies_screen.dart';
 import 'package:figgy_app/services/api_service.dart';
 import 'package:figgy_app/models/ride.dart';
 import 'package:figgy_app/services/policy_service.dart';
@@ -266,94 +265,123 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final bool isElite = _tier.toLowerCase() == 'elite' && _status == 'active';
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
+      appBar: _buildAppBar(context),
       body: SingleChildScrollView(
         controller: _scrollController,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Custom Rectangular Header (Not an AppBar)
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top + 20, bottom: 30, left: 24, right: 24),
-              decoration: const BoxDecoration(
-                color: Color(0xFFFF5722), // Vibrant Orange
-              ),
-              child: Row(
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.standard),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white.withOpacity(0.2), width: 2),
-                    ),
-                    child: const Center(
-                      child: Text(
-                        'f',
-                        style: TextStyle(
-                          color: Color(0xFFFF5722),
-                          fontWeight: FontWeight.w900,
-                          fontSize: 30,
-                          height: 1.1,
-                        ),
-                      ),
-                    ),
+                  _buildPerformanceHeader(),
+                  _buildPayoutSettingsCard(), // Inserted new card here
+                  const SizedBox(height: AppSpacing.standard),
+                  _buildPerformanceCard(
+                    icon: Icons.payments_outlined,
+                    iconBgColor: const Color(0xFFDCFCE7),
+                    iconColor: const Color(0xFF166534),
+                    label: 'EARNINGS',
+                    value: '₹520',
                   ),
-                  const Expanded(
-                    child: Center(
-                      child: Text(
-                        'Profile',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                          fontSize: 24,
-                        ),
-                      ),
-                    ),
+                  const SizedBox(height: AppSpacing.small),
+                  _buildPerformanceCard(
+                    icon: Icons.access_time_rounded,
+                    iconBgColor: const Color(0xFFDBEAFE),
+                    iconColor: const Color(0xFF1E40AF),
+                    label: 'ACTIVE HOURS',
+                    value: '5 hrs',
                   ),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.mail_outline_rounded,
-                      color: Colors.white,
-                      size: 26,
-                    ),
+                  const SizedBox(height: AppSpacing.small),
+                  _buildPerformanceCard(
+                    icon: Icons.inventory_2_outlined,
+                    iconBgColor: const Color(0xFFFFEDD5),
+                    iconColor: const Color(0xFF9A3412),
+                    label: 'DELIVERIES',
+                    value: '12',
                   ),
+                  const SizedBox(height: AppSpacing.section),
+
+                  _buildSectionHeader("Recent Deliveries"),
+                  const SizedBox(height: AppSpacing.standard),
+                  _buildDeliveryHistory(),
+                  const SizedBox(height: AppSpacing.section),
+
+                  _buildQuickActions(context),
+                  const SizedBox(height: AppSpacing.section),
+
+                  _buildSectionHeader("Manage Insurance"),
+                  const SizedBox(height: AppSpacing.standard),
+                  _buildInsuranceManagementCard(),
+                  const SizedBox(height: AppSpacing.section),
+
+                  _buildSectionHeader("Smart Insurance for You"),
+                  const SizedBox(height: AppSpacing.standard),
+                  _buildIncomeProfileCard(),
+                  const SizedBox(height: AppSpacing.standard),
+                  _buildSmartSaverPlanCard(),
+                  const SizedBox(height: AppSpacing.standard),
+                  _buildAlternativePlans(),
+                  const SizedBox(height: 12),
+                  Center(child: Text('Upgrade only if your daily earnings consistently exceed ₹800', 
+                    style: AppTypography.small.copyWith(fontSize: 10, fontStyle: FontStyle.italic, color: AppColors.textMuted))),
+                  const SizedBox(height: AppSpacing.standard),
+                  _buildSavingsInsight(),
+                  const SizedBox(height: AppSpacing.section),
+                  const SizedBox(height: AppSpacing.section),
+
+                  _buildSectionHeader("AI Policy Matching", 
+                    subtitle: "Personalized protection based on your risk profile"),
+                  const SizedBox(height: AppSpacing.standard),
+                  _buildAIRecommendationsSection(),
+                  const SizedBox(height: AppSpacing.section),
+                  
+                  _buildSectionHeader("Financial Profile"),
+                  const SizedBox(height: AppSpacing.standard),
+                  _buildSchemeCard(
+                    title: 'Pradhan Mantri Jan Dhan Yojana',
+                    desc: 'Zero balance account, Direct benefit transfers, Easy savings access',
+                    tag: 'BEST FOR SAVINGS',
+                    icon: Icons.account_balance,
+                    tagColor: const Color(0xFFEFF6FF),
+                    tagTextColor: const Color(0xFF2563EB),
+                    url: 'https://pmjdy.gov.in',
+                  ),
+                  const SizedBox(height: AppSpacing.standard),
+                  _buildSchemeCard(
+                    title: 'Pradhan Mantri Suraksha Bima Yojana',
+                    desc: '₹2 lakh accident coverage, ₹12/year premium',
+                    tag: 'LOW COST PROTECTION',
+                    icon: Icons.verified_user,
+                    tagColor: const Color(0xFFF0FDF4),
+                    tagTextColor: const Color(0xFF16A34A),
+                    url: 'https://jansuraksha.gov.in',
+                  ),
+                  const SizedBox(height: AppSpacing.standard),
+                  _buildSchemeCard(
+                    title: 'Atal Pension Yojana',
+                    desc: 'Monthly pension after age 60, Long-term financial security',
+                    tag: 'FUTURE SECURITY',
+                    icon: Icons.timeline,
+                    tagColor: const Color(0xFFFAF5FF),
+                    tagTextColor: const Color(0xFF9333EA),
+                    url: 'https://npstrust.org.in',
+                  ),
+                  const SizedBox(height: AppSpacing.standard),
+                  _buildAlertBox(
+                    'Based on your current income, these government schemes provide additional protection and savings without increasing your weekly expenses.', 
+                    const Color(0xFFFFF7ED), 
+                    const Color(0xFF9A3412)
+                  ),
+                  const SizedBox(height: AppSpacing.standard),
+                  _buildBottomButtons(),
+                  const SizedBox(height: AppSpacing.section),
                 ],
               ),
             ),
-            const SizedBox(height: 32),
-            _buildUserInfoCard(),
-            const SizedBox(height: 24),
-            _buildStatsRow(),
-            const SizedBox(height: 32),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Text('QUICK ACCESS', style: AppTypography.small.copyWith(
-                fontWeight: FontWeight.w900, 
-                color: AppColors.textSecondary,
-                letterSpacing: 1.2,
-              )),
-            ),
-            const SizedBox(height: 16),
-            _buildQuickAccessGrid(context),
-            const SizedBox(height: 32),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Text('ACTIVE PLAN', style: AppTypography.small.copyWith(
-                fontWeight: FontWeight.w900, 
-                color: AppColors.textSecondary,
-                letterSpacing: 1.2,
-              )),
-            ),
-            const SizedBox(height: 16),
-            _buildActivePlanCard(),
+            _buildDemandBanner(),
             const SizedBox(height: 48),
           ],
         ),
@@ -496,327 +524,69 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
-      backgroundColor: AppColors.brandPrimary,
+      backgroundColor: AppColors.surface,
       elevation: 0,
-      scrolledUnderElevation: 0,
-      toolbarHeight: 90,
-      automaticallyImplyLeading: false,
-      flexibleSpace: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.brandPrimary,
-        ),
+      scrolledUnderElevation: 0, // Sticky look
+      leading: const Padding(
+        padding: EdgeInsets.only(left: 16),
+        child: Center(child: Icon(Icons.bolt, color: AppColors.brandPrimary, size: 28)),
       ),
-      title: Padding(
-        padding: const EdgeInsets.only(top: 20),
-        child: Row(
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white.withOpacity(0.2), width: 2),
-              ),
-              child: const Center(
-                child: Text(
-                  'f',
-                  style: TextStyle(
-                    color: AppColors.brandPrimary,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 30,
-                    height: 1.1,
-                  ),
-                ),
-              ),
-            ),
-            const Expanded(
-              child: Center(
-                child: Text(
-                  'Profile',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    fontSize: 24,
-                  ),
-                ),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.15),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.mail_outline_rounded,
-                color: Colors.white,
-                size: 26,
-              ),
-            ),
-          ],
+      title: Text('PROFILE', style: AppTypography.small.copyWith(
+        fontWeight: FontWeight.w900, 
+        letterSpacing: 1.5, 
+        color: AppColors.brandDeepBlue,
+        fontSize: 13,
+      )),
+      centerTitle: true,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.notifications_none_rounded, color: AppColors.brandDeepBlue), 
+          onPressed: () {}
         ),
+        IconButton(
+          icon: const Icon(Icons.menu_rounded, color: AppColors.brandDeepBlue), 
+          onPressed: () {}
+        ),
+        const SizedBox(width: 8),
+      ],
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(1), 
+        child: Container(color: AppColors.border.withValues(alpha: 0.3), height: 1)
       ),
     );
   }
 
-  Widget _buildUserInfoCard() {
+  Widget _buildPerformanceHeader() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFBFBF9),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: const Color(0xFFF3F3F1)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 70,
-              height: 70,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFF7ED),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.brandPrimary.withOpacity(0.1)),
-              ),
-              child: const Center(
-                child: Text('RK', style: TextStyle(color: AppColors.brandPrimary, fontWeight: FontWeight.w900, fontSize: 24)),
-              ),
-            ),
-            const SizedBox(width: 20),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Ravi Kumar', style: AppTypography.h2.copyWith(fontWeight: FontWeight.w900, fontSize: 22)),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      const Icon(Icons.location_on_rounded, color: AppColors.textSecondary, size: 14),
-                      const SizedBox(width: 4),
-                      Text('T Nagar, Chennai', style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFFF3F3F1)),
-                boxShadow: [
-                  BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10)
-                ],
-              ),
-              child: const Icon(Icons.edit_outlined, color: AppColors.brandPrimary, size: 20),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStatsRow() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.only(bottom: 16),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(child: _buildStatItem('Lifetime Earnings', '₹ 52,400', Icons.account_balance_wallet_outlined)),
-          const SizedBox(width: 12),
-          Expanded(child: _buildStatItem('Active Hours', '124 hrs', Icons.timer_outlined)),
-          const SizedBox(width: 12),
-          Expanded(child: _buildStatItem('Trips Done', '1.2k', Icons.local_shipping_outlined)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatItem(String label, String value, IconData icon) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFF3F3F1)),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: AppColors.brandPrimary, size: 20),
-          const SizedBox(height: 12),
-          Text(value, style: AppTypography.bodyLarge.copyWith(fontWeight: FontWeight.w900, color: Colors.black, fontSize: 16)),
-          const SizedBox(height: 4),
-          Text(label, textAlign: TextAlign.center, style: AppTypography.small.copyWith(color: AppColors.textSecondary, fontSize: 10, fontWeight: FontWeight.w600)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQuickAccessGrid(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(child: _buildQuickAccessItem(
-                Icons.credit_card_rounded, 
-                'Wallet', 
-                '₹198 available', 
-                const Color(0xFFE8F5E9), 
-                const Color(0xFF2E7D32),
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen())),
-              )),
-              const SizedBox(width: 16),
-              Expanded(child: _buildQuickAccessItem(
-                Icons.description_rounded, 
-                'My policies', 
-                '1 active plan', 
-                const Color(0xFFFFF3E0), 
-                const Color(0xFFE65100),
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MyPoliciesScreen())),
-              )),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(child: _buildQuickAccessItem(
-                Icons.assignment_rounded, 
-                'Claims history', 
-                '2 settled', 
-                const Color(0xFFE3F2FD), 
-                const Color(0xFF1565C0),
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HistoryScreen())),
-              )),
-              const SizedBox(width: 16),
-              Expanded(child: _buildQuickAccessItem(
-                Icons.notifications_rounded, 
-                'UPI settings', 
-                'worker@upi', 
-                const Color(0xFFF3E5F5), 
-                const Color(0xFF7B1FA2),
-                onTap: () => setState(() => _isUpiEditing = true),
-              )),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQuickAccessItem(IconData icon, String title, String subtitle, Color bgColor, Color iconColor, {VoidCallback? onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFBFBF9),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFF3F3F1)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(12)),
-              child: Icon(icon, color: iconColor, size: 24),
+          Text("Today's Performance", style: AppTypography.h3.copyWith(fontWeight: FontWeight.w800)),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.brandPrimary.withValues(alpha: 0.3),
+              borderRadius: BorderRadius.circular(12),
             ),
-            const SizedBox(height: 16),
-            Text(title, style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w900, color: Colors.black)),
-            const SizedBox(height: 2),
-            Text(subtitle, style: AppTypography.small.copyWith(color: AppColors.textSecondary, fontSize: 11)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildActivePlanCard() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: const Color(0xFFF3F3F1)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.04),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(color: const Color(0xFFFFF7ED), borderRadius: BorderRadius.circular(10)),
-                      child: const Icon(Icons.verified_user_rounded, color: AppColors.brandPrimary, size: 20),
-                    ),
-                    const SizedBox(width: 12),
-                    Text('Smart SaverPlan', style: AppTypography.h3.copyWith(fontWeight: FontWeight.w900, fontSize: 18)),
-                  ],
-                ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE8F5E9),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text('ACTIVE', style: AppTypography.small.copyWith(color: const Color(0xFF2E7D32), fontWeight: FontWeight.w900, fontSize: 9)),
+                  width: 6,
+                  height: 6,
+                  decoration: const BoxDecoration(color: AppColors.brandPrimary, shape: BoxShape.circle),
                 ),
+                const SizedBox(width: 6),
+                Text('LIVE', style: AppTypography.small.copyWith(
+                  color: AppColors.brandPrimary, 
+                  fontWeight: FontWeight.w900, 
+                  fontSize: 10,
+                )),
               ],
             ),
-            const SizedBox(height: 20),
-            Text(
-              'Your coverage is active. You are protected against income loss due to weather and traffic disruptions.',
-              style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary, height: 1.4),
-            ),
-            const SizedBox(height: 20),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFBFBF9),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.calendar_today_rounded, color: AppColors.textMuted, size: 16),
-                  const SizedBox(width: 8),
-                  Text('Next renewal: 24 Apr 2026', style: AppTypography.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                  const Spacer(),
-                  Text('₹ 20/week', style: AppTypography.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.brandPrimary)),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.brandPrimary,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-                child: Text('VIEW POLICY DETAILS', style: AppTypography.bodySmall.copyWith(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 1)),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
