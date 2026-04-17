@@ -1,3 +1,8 @@
+## 🎥 Demo Video
+[![Watch Demo](https://youtu.be/FlyikLs_XSk?si=aJmHu5-96pemgngW)
+
+## 📄 Documentation
+[View Full Project Report](https://drive.google.com/file/d/1edY3yZ23ZTROLPNdz-qESi3inOqKAP0D/view?usp=sharing)
 <p align="center">
   <img src="assets/logo.png" width="700" alt="FIGGY Logo">
 </p>
